@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  hub-database:
+    image: mestrikle/openmrsmysql:latest
+    container_name: HIE_DATABASE_HUB
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb_buffer_pool_size=2G
+      - --innodb_log_file_size=512M
+      - --max_connections=1000
+      - --server-id=10002
+      - --relay-log=relay-log-bin
+    env_file:
+      - ./secrets/mysql.env
+    environment:
+      TZ: Africa/Nairobi
+    ports:
+      - "3310:3306"
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  spoke-database:
+    image: mestrikle/openmrsmysql:latest
+    container_name: HIE_DATABASE_SPOKE
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb_buffer_pool_size=2G
+      - --innodb_log_file_size=512M
+      - --max_connections=1000
+      - --server-id=10001
+      - --log-bin=mysql-bin
+      - --binlog-do-db=openmrs
+    env_file:
+      - ./secrets/mysql.env
+    environment:
+      TZ: Africa/Nairobi
+    ports:
+      - "3309:3306"
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+   
