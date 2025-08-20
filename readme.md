@@ -2,7 +2,7 @@ OpenMRS Replication example
 
 ## Step 1: Configure MASTER mysql
 
-update mysql config (/etc/mysql/conf.d)
+update mysql config if necessary (./spoke/conf) mounted to  (/etc/mysql/conf.d)
 
 ```bash
 [mysqld]
@@ -36,7 +36,7 @@ Please note the values `File` and `Position` as shown in this example you values
 
 ## Step 2: Configure SLAVE
 
-update mysql config (/etc/mysql/conf.d)
+update mysql config (./hub/conf) (/etc/mysql/conf.d)
 
 ```bash
 [mysqld]
@@ -57,12 +57,10 @@ Ensure values for `MASTER_LOG_FILE` and `MASTER_LOG_POS` are set to as per the `
 
 ```bash
     CHANGE MASTER TO
-     MASTER_HOST='mysql-spoke',
+     MASTER_HOST='spoke-database',
      MASTER_USER='syncuser',
      MASTER_PASSWORD='syncpassword',
-     MASTER_LOG_FILE='mysql-bin.000003',
-     MASTER_LOG_POS=850;
-
+     MASTER_AUTO_POSITION=1;
 ```
 
 Start slave

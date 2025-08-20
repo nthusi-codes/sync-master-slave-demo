@@ -10,16 +10,16 @@ services:
       - --innodb_buffer_pool_size=2G
       - --innodb_log_file_size=512M
       - --max_connections=1000
-      - --server-id=10002
-      - --relay-log=relay-log-bin
     env_file:
       - ./secrets/mysql.env
     environment:
       TZ: Africa/Nairobi
     ports:
-      - "3310:3306"
+      - '3410:3306'
     volumes:
       - ./init:/docker-entrypoint-initdb.d
+      - ./hub/conf:/etc/mysql/conf.d
+      - ./hub/data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
@@ -35,17 +35,16 @@ services:
       - --innodb_buffer_pool_size=2G
       - --innodb_log_file_size=512M
       - --max_connections=1000
-      - --server-id=10001
-      - --log-bin=mysql-bin
-      - --binlog-do-db=openmrs
     env_file:
       - ./secrets/mysql.env
     environment:
       TZ: Africa/Nairobi
     ports:
-      - "3309:3306"
+      - '3420:3306'
     volumes:
       - ./init:/docker-entrypoint-initdb.d
+      - ./spoke/conf:/etc/mysql/conf.d
+      - ./spoke/data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
